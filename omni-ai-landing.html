@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmniAI — Tu negocio nunca duerme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== VARIABLES ===== */
+:root {
+  --black: #04040A;
+  --dark: #0A0A14;
+  --card: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --white: #F4F4F6;
+  --white2: rgba(244,244,246,0.6);
+  --white3: rgba(244,244,246,0.3);
+  --accent: #5B6AF7;
+  --accent2: #3D4CE8;
+  --green: #21D07A;
+  --amber: #F5A524;
+  --font-display: 'Clash Display', sans-serif;
+  --font-body: 'Cabinet Grotesk', sans-serif;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 16px;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ===== CUSTOM CURSOR ===== */
+.cursor {
+  position: fixed; pointer-events: none; z-index: 9999;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); mix-blend-mode: screen;
+  transition: transform .15s ease, opacity .15s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: fixed; pointer-events: none; z-index: 9998;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(91,106,247,0.4);
+  transition: transform .25s ease, width .2s, height .2s, opacity .3s;
+  transform: translate(-50%, -50%);
+}
+body:hover .cursor { opacity: 1; }
+
+/* ===== NOISE TEXTURE ===== */
+.noise {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ===== GLOW BLOB ===== */
+.blob {
+  position: fixed; pointer-events: none; border-radius: 50%; filter: blur(120px);
+  z-index: 0;
+}
+.blob-1 { width: 700px; height: 700px; background: rgba(91,106,247,0.08); top: -200px; left: -200px; animation: blobFloat 12s ease-in-out infinite; }
+.blob-2 { width: 500px; height: 500px; background: rgba(33,208,122,0.05); bottom: 0; right: -100px; animation: blobFloat 15s ease-in-out infinite reverse; }
+@keyframes blobFloat { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-40px) scale(1.05)} }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 60px;
+  background: rgba(4,4,10,0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  animation: navIn .8s ease both;
+}
+@keyframes navIn { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+.nav-logo { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -.03em; }
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 36px; }
+.nav-link { color: var(--white2); font-size: 14px; font-weight: 500; text-decoration: none; transition: color .2s; }
+.nav-link:hover { color: var(--white); }
+.nav-cta {
+  padding: 10px 22px; border-radius: 10px;
+  background: var(--accent); color: white;
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  text-decoration: none; border: none; cursor: none;
+  transition: background .2s, transform .15s;
+}
+.nav-cta:hover { background: var(--accent2); transform: translateY(-1px); }
+
+/* ===== HERO ===== */
+.hero {
+  position: relative; z-index: 2;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 120px 60px 80px;
+  text-align: center;
+  overflow: hidden;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 99px;
+  border: 1px solid rgba(91,106,247,0.3);
+  background: rgba(91,106,247,0.08);
+  font-size: 12px; font-weight: 500; color: var(--accent);
+  letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: 32px;
+  animation: fadeUp .8s ease .2s both;
+}
+.hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 7vw, 96px);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.04em;
+  margin-bottom: 28px;
+  animation: fadeUp .8s ease .35s both;
+}
+.hero-title .line2 { color: var(--accent); }
+.hero-title .line3 { color: var(--white2); font-weight: 400; }
+.hero-sub {
+  max-width: 560px;
+  font-size: 19px; line-height: 1.55;
+  color: var(--white2); font-weight: 300;
+  margin-bottom: 48px;
+  animation: fadeUp .8s ease .5s both;
+}
+.hero-sub strong { color: var(--white); font-weight: 500; }
+.hero-actions {
+  display: flex; align-items: center; gap: 14px;
+  animation: fadeUp .8s ease .65s both;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 16px 32px; border-radius: 12px;
+  background: var(--accent); color: white;
+  font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  text-decoration: none; border: none; cursor: none;
+  transition: all .2s; position: relative; overflow: hidden;
+}
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+  transform: translateX(-100%); transition: transform .5s;
+}
+.btn-primary:hover::before { transform: translateX(100%); }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(91,106,247,0.35); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 16px 28px; border-radius: 12px;
+  background: transparent; color: var(--white2);
+  font-family: var(--font-body); font-size: 15px; font-weight: 500;
+  text-decoration: none; border: 1px solid var(--border2); cursor: none;
+  transition: all .2s;
+}
+.btn-secondary:hover { color: var(--white); border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); }
+
+/* ===== HERO VISUAL ===== */
+.hero-visual {
+  position: relative; margin-top: 72px; width: 100%; max-width: 900px;
+  animation: fadeUp .8s ease .8s both;
+}
+.hero-mockup {
+  width: 100%; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--dark);
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+}
+.mockup-bar {
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.mockup-dots { display: flex; gap: 6px; }
+.mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+.mockup-url { flex: 1; background: rgba(255,255,255,0.06); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--white3); text-align: center; }
+.mockup-body { padding: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+.mock-kpi { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.mock-kpi-label { font-size: 10px; color: var(--white3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.mock-kpi-val { font-family: var(--font-display); font-size: 28px; font-weight: 700; }
+.mock-kpi-change { font-size: 10px; color: var(--green); margin-top: 4px; }
+.mock-chat { grid-column: span 2; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.mock-chat-msg { font-size: 11px; padding: 7px 10px; border-radius: 8px; margin-bottom: 6px; max-width: 85%; line-height: 1.4; }
+.mock-user { background: rgba(255,255,255,0.07); }
+.mock-ai { background: rgba(91,106,247,0.2); border: 1px solid rgba(91,106,247,0.2); margin-left: auto; }
+.mock-leads { grid-column: span 2; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.mock-lead { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.mock-lead:last-child { border: none; }
+.mock-avatar { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.mock-lead-name { font-size: 11px; flex: 1; }
+.mock-score { font-size: 11px; font-weight: 700; }
+.score-high { color: var(--green); }
+.score-mid { color: var(--amber); }
+.float-badge {
+  position: absolute;
+  padding: 10px 16px; border-radius: 12px;
+  background: rgba(10,10,20,0.9);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 12px; font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  animation: float 4s ease-in-out infinite;
+}
+.float-badge-1 { left: -40px; top: 40%; display: flex; align-items: center; gap: 8px; }
+.float-badge-2 { right: -40px; top: 25%; display: flex; align-items: center; gap: 8px; }
+.float-badge-3 { bottom: -20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.float-badge-2 { animation-delay: 1.5s; }
+.float-badge-3 { animation-delay: 3s; transform: translateX(-50%); }
+.float-badge-3.floating { animation: float3 4s 3s ease-in-out infinite; }
+@keyframes float3 { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-8px)} }
+.fb-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* ===== LOGOS ===== */
+.logos-section {
+  position: relative; z-index: 2;
+  padding: 48px 60px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.logos-label { font-size: 12px; color: var(--white3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 28px; }
+.logos-row { display: flex; align-items: center; justify-content: center; gap: 48px; flex-wrap: wrap; }
+.logo-item { display: flex; align-items: center; gap: 8px; opacity: 0.35; transition: opacity .2s; }
+.logo-item:hover { opacity: 0.7; }
+.logo-item svg { width: 20px; height: 20px; }
+.logo-item span { font-size: 15px; font-weight: 600; }
+
+/* ===== HOW IT WORKS ===== */
+.section {
+  position: relative; z-index: 2;
+  padding: 100px 60px;
+  max-width: 1200px; margin: 0 auto;
+}
+.section-label {
+  font-size: 11px; font-weight: 600; color: var(--accent);
+  text-transform: uppercase; letter-spacing: .12em;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4vw, 58px);
+  font-weight: 700; letter-spacing: -.03em;
+  line-height: 1.05; margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 18px; color: var(--white2); font-weight: 300;
+  max-width: 520px; line-height: 1.55; margin-bottom: 64px;
+}
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.step {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 40px 36px;
+  position: relative;
+  transition: border-color .2s, background .2s;
+}
+.step:hover { border-color: rgba(91,106,247,0.3); background: rgba(91,106,247,0.04); }
+.step:first-child { border-radius: 20px 0 0 20px; }
+.step:last-child { border-radius: 0 20px 20px 0; }
+.step-num {
+  font-family: var(--font-display);
+  font-size: 72px; font-weight: 700;
+  color: rgba(255,255,255,0.05);
+  line-height: 1; margin-bottom: 16px;
+  letter-spacing: -.05em;
+}
+.step-icon { font-size: 28px; margin-bottom: 16px; }
+.step-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 10px; letter-spacing: -.02em; }
+.step-text { font-size: 15px; color: var(--white2); line-height: 1.6; }
+
+/* ===== FEATURES ===== */
+.features-wrap { max-width: 1200px; margin: 0 auto; padding: 0 60px 100px; position: relative; z-index: 2; }
+.features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 36px;
+  transition: border-color .25s, transform .25s;
+  position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: rgba(91,106,247,0.08); filter: blur(60px);
+  top: -50px; right: -50px; opacity: 0;
+  transition: opacity .4s;
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-card:hover { border-color: rgba(91,106,247,0.25); transform: translateY(-3px); }
+.feature-card.large { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.feature-icon { width: 48px; height: 48px; border-radius: 14px; background: rgba(91,106,247,0.12); border: 1px solid rgba(91,106,247,0.2); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 22px; }
+.feature-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 10px; letter-spacing: -.02em; }
+.feature-text { font-size: 15px; color: var(--white2); line-height: 1.65; }
+.feature-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.feature-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--white2); }
+.feature-list li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.feature-visual { position: relative; }
+.mini-chat { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.mini-msg { font-size: 13px; padding: 9px 13px; border-radius: 10px; margin-bottom: 8px; max-width: 82%; line-height: 1.45; }
+.mini-user { background: rgba(255,255,255,0.07); }
+.mini-ai { background: rgba(91,106,247,0.15); border: 1px solid rgba(91,106,247,0.2); margin-left: auto; }
+.score-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: rgba(33,208,122,0.1); border: 1px solid rgba(33,208,122,0.2); font-size: 12px; font-weight: 600; color: var(--green); margin-top: 8px; }
+
+/* ===== PRICING ===== */
+.pricing-wrap { max-width: 1100px; margin: 0 auto; padding: 0 60px 100px; position: relative; z-index: 2; }
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.price-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 36px;
+  transition: transform .25s, border-color .25s;
+  position: relative;
+}
+.price-card:hover { transform: translateY(-4px); }
+.price-card.featured {
+  border-color: rgba(91,106,247,0.4);
+  background: rgba(91,106,247,0.06);
+}
+.price-card.featured::after {
+  content: 'MÁS POPULAR';
+  position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: white;
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  padding: 4px 14px; border-radius: 0 0 10px 10px;
+}
+.price-plan { font-size: 12px; font-weight: 600; color: var(--white3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+.price-amount { font-family: var(--font-display); font-size: 42px; font-weight: 700; letter-spacing: -.04em; line-height: 1; margin-bottom: 4px; }
+.price-period { font-size: 14px; color: var(--white3); margin-bottom: 6px; }
+.price-setup { font-size: 12px; color: var(--accent); margin-bottom: 28px; }
+.price-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+.price-feature { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--white2); margin-bottom: 12px; }
+.price-feature svg { width: 15px; height: 15px; color: var(--green); flex-shrink: 0; }
+.price-feature.disabled { opacity: .3; }
+.price-feature.disabled svg { color: var(--white3); }
+.price-btn {
+  display: block; width: 100%; padding: 14px;
+  border-radius: 12px; text-align: center;
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  text-decoration: none; border: none; cursor: none;
+  margin-top: 24px; transition: all .2s;
+}
+.price-btn-outline { background: transparent; border: 1px solid var(--border2); color: var(--white2); }
+.price-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.price-btn-solid { background: var(--accent); color: white; }
+.price-btn-solid:hover { background: var(--accent2); transform: translateY(-1px); }
+
+/* ===== SOCIAL PROOF ===== */
+.testimonials-wrap { max-width: 1100px; margin: 0 auto; padding: 0 60px 100px; position: relative; z-index: 2; }
+.testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.testimonial-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px;
+  transition: border-color .2s;
+}
+.testimonial-card:hover { border-color: rgba(255,255,255,0.12); }
+.testimonial-stars { display: flex; gap: 3px; margin-bottom: 16px; }
+.star { color: var(--amber); font-size: 14px; }
+.testimonial-text { font-size: 15px; color: var(--white2); line-height: 1.65; margin-bottom: 24px; font-style: italic; }
+.testimonial-author { display: flex; align-items: center; gap: 12px; }
+.author-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+.author-name { font-size: 14px; font-weight: 600; }
+.author-biz { font-size: 12px; color: var(--white3); }
+
+/* ===== CTA FINAL ===== */
+.cta-section {
+  position: relative; z-index: 2;
+  padding: 100px 60px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+}
+.cta-glow {
+  position: absolute; width: 600px; height: 400px;
+  background: rgba(91,106,247,0.12); filter: blur(100px);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+.cta-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 700; letter-spacing: -.04em;
+  line-height: .95; margin-bottom: 24px;
+}
+.cta-sub { font-size: 18px; color: var(--white2); max-width: 480px; margin: 0 auto 48px; line-height: 1.55; }
+.cta-actions { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.cta-note { font-size: 13px; color: var(--white3); margin-top: 20px; }
+
+/* ===== FOOTER ===== */
+footer {
+  position: relative; z-index: 2;
+  padding: 32px 60px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-logo { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.footer-logo span { color: var(--accent); }
+.footer-copy { font-size: 13px; color: var(--white3); }
+.footer-links { display: flex; gap: 24px; }
+.footer-link { font-size: 13px; color: var(--white3); text-decoration: none; transition: color .2s; }
+.footer-link:hover { color: var(--white); }
+
+/* ===== STAT BAR ===== */
+.stats-row {
+  position: relative; z-index: 2;
+  display: flex; justify-content: center; gap: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.stat-item {
+  flex: 1; max-width: 280px;
+  padding: 48px 40px; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border: none; }
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 52px; font-weight: 700;
+  letter-spacing: -.04em;
+  background: linear-gradient(135deg, var(--white), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label { font-size: 14px; color: var(--white2); margin-top: 6px; }
+
+/* ===== SCROLL ANIMATIONS ===== */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+</style>
+</head>
+<body>
+
+<!-- CURSOR PERSONALIZADO -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- FONDO -->
+<div class="noise"></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Omni<span>AI</span></div>
+  <div class="nav-links">
+    <a href="#como-funciona" class="nav-link">Cómo funciona</a>
+    <a href="#features" class="nav-link">Funcionalidades</a>
+    <a href="#precios" class="nav-link">Precios</a>
+  </div>
+  <a href="https://wa.me/5493834000000?text=Hola! Me interesa saber más sobre OmniAI" class="nav-cta">Hablar con nosotros</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="dot"></span>
+    Sistema activo — Sofi responde en 2 segundos
+  </div>
+  <h1 class="hero-title">
+    Tu negocio<br>
+    <span class="line2">nunca duerme.</span><br>
+    <span class="line3">Tu IA tampoco.</span>
+  </h1>
+  <p class="hero-sub">
+    Automatizá la atención al cliente en <strong>WhatsApp, Instagram y tu web</strong> con una IA que vende, califica leads y cierra ventas — mientras vos hacés otra cosa.
+  </p>
+  <div class="hero-actions">
+    <a href="#precios" class="btn-primary">
+      Ver planes y precios
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+    <a href="https://ventas-ia-dashboard.vercel.app" target="_blank" class="btn-secondary">
+      Ver demo en vivo →
+    </a>
+  </div>
+
+  <!-- MOCKUP -->
+  <div class="hero-visual">
+    <div class="float-badge float-badge-1">
+      <div class="fb-icon" style="background:rgba(33,208,122,0.15);">✓</div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--white);">Lead calificado</div>
+        <div style="font-size:11px;color:var(--white2);">Score 94/100 · WhatsApp</div>
+      </div>
+    </div>
+    <div class="float-badge float-badge-2">
+      <div class="fb-icon" style="background:rgba(91,106,247,0.15);">⚡</div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--white);">Respuesta en 2s</div>
+        <div style="font-size:11px;color:var(--white2);">IA activa 24/7</div>
+      </div>
+    </div>
+
+    <div class="hero-mockup">
+      <div class="mockup-bar">
+        <div class="mockup-dots">
+          <div class="mockup-dot" style="background:#FF5F56;"></div>
+          <div class="mockup-dot" style="background:#FFBD2E;"></div>
+          <div class="mockup-dot" style="background:#27C93F;"></div>
+        </div>
+        <div class="mockup-url">ventas-ia-dashboard.vercel.app</div>
+      </div>
+      <div class="mockup-body">
+        <div class="mock-kpi">
+          <div class="mock-kpi-label">Conversaciones</div>
+          <div class="mock-kpi-val">247</div>
+          <div class="mock-kpi-change">↑ +18% hoy</div>
+        </div>
+        <div class="mock-kpi">
+          <div class="mock-kpi-label">Leads</div>
+          <div class="mock-kpi-val">89</div>
+          <div class="mock-kpi-change">↑ +24% este mes</div>
+        </div>
+        <div class="mock-kpi">
+          <div class="mock-kpi-label">Resp. IA</div>
+          <div class="mock-kpi-val">100%</div>
+          <div class="mock-kpi-change">Sofi activa 24/7</div>
+        </div>
+        <div class="mock-kpi">
+          <div class="mock-kpi-label">Score prom.</div>
+          <div class="mock-kpi-val" style="color:#21D07A;">76</div>
+          <div class="mock-kpi-change">↑ Alta calidad</div>
+        </div>
+        <div class="mock-chat">
+          <div style="font-size:10px;color:rgba(244,244,246,0.3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">Chat en vivo — WhatsApp</div>
+          <div class="mock-chat-msg mock-user">Hola! quería saber si tienen zapatos talle 37 para una fiesta 👗</div>
+          <div class="mock-chat-msg mock-ai">¡Hola! 😊 ¡Claro que sí! Tenemos opciones hermosas para fiesta en talle 37. ¿Preferís algo más elegante o casual?</div>
+          <div class="mock-chat-msg mock-user">Algo elegante, para casamiento</div>
+          <div class="mock-chat-msg mock-ai">Perfecto! Para casamiento te recomendaría nuestras sandalias de taco bajo con brillos — están buenísimas y muy cómodas. ¿Te mando fotos?</div>
+        </div>
+        <div class="mock-leads">
+          <div style="font-size:10px;color:rgba(244,244,246,0.3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">Leads recientes</div>
+          <div class="mock-lead">
+            <div class="mock-avatar" style="background:rgba(91,106,247,0.2);color:#5B6AF7;">VM</div>
+            <div class="mock-lead-name">Valentina M.</div>
+            <div class="mock-score score-high">94</div>
+          </div>
+          <div class="mock-lead">
+            <div class="mock-avatar" style="background:rgba(33,208,122,0.2);color:#21D07A;">CB</div>
+            <div class="mock-lead-name">Carolina B.</div>
+            <div class="mock-score score-high">89</div>
+          </div>
+          <div class="mock-lead">
+            <div class="mock-avatar" style="background:rgba(245,165,36,0.2);color:#F5A524;">MA</div>
+            <div class="mock-lead-name">Martín A.</div>
+            <div class="mock-score score-mid">65</div>
+          </div>
+          <div class="mock-lead">
+            <div class="mock-avatar" style="background:rgba(91,106,247,0.2);color:#5B6AF7;">LF</div>
+            <div class="mock-lead-name">Lucía F.</div>
+            <div class="mock-score score-high">91</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="float-badge float-badge-3 floating">
+      <div class="fb-icon" style="background:rgba(245,165,36,0.15);">💰</div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--white);">+12 ventas este mes</div>
+        <div style="font-size:11px;color:var(--white2);">Cerradas por Sofi automáticamente</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-item reveal">
+    <div class="stat-number">2s</div>
+    <div class="stat-label">Tiempo de respuesta promedio</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <div class="stat-number">91%</div>
+    <div class="stat-label">Consultas resueltas por la IA</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <div class="stat-number">3x</div>
+    <div class="stat-label">Más ventas cerradas por mes</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <div class="stat-number">24/7</div>
+    <div class="stat-label">Siempre activo, sin descanso</div>
+  </div>
+</div>
+
+<!-- LOGOS -->
+<div class="logos-section">
+  <div class="logos-label">Integrado con las plataformas que ya usás</div>
+  <div class="logos-row">
+    <div class="logo-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <span>WhatsApp</span>
+    </div>
+    <div class="logo-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+      <span>Instagram</span>
+    </div>
+    <div class="logo-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.676 0H1.324C.593 0 0 .593 0 1.324v21.352C0 23.408.593 24 1.324 24h11.494v-9.294H9.689v-3.621h3.129V8.41c0-3.099 1.894-4.785 4.659-4.785 1.325 0 2.464.097 2.796.141v3.24h-1.921c-1.5 0-1.792.721-1.792 1.771v2.311h3.584l-.465 3.63H16.56V24h6.115c.733 0 1.325-.592 1.325-1.324V1.324C24 .593 23.408 0 22.676 0"/></svg>
+      <span>Facebook</span>
+    </div>
+    <div class="logo-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C.294 12.64.722 13.5 1.486 13.5H11V22.9c.013.997 1.262 1.423 1.875.646l9.286-11.634c.468-.583.04-1.442-.722-1.442H13L11.9 1.036z"/></svg>
+      <span>n8n</span>
+    </div>
+    <div class="logo-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.572 0c-.176 0-.31.001-.358.007a19.76 19.76 0 01-.364.033C7.443.346 4.25 2.185 2.228 5.012a11.875 11.875 0 00-2.119 5.243c-.096.659-.108.854-.108 1.747s.012 1.089.108 1.748c.652 4.506 3.86 8.292 8.209 9.695.779.25 1.6.422 2.534.525.363.04 1.935.04 2.299 0 1.611-.178 2.977-.577 4.323-1.264.207-.106.247-.134.219-.158-.02-.013-.9-1.193-1.955-2.62l-1.919-2.592-2.404-3.558a338.739 338.739 0 00-2.422-3.556c-.009-.002-.018 1.579-.023 3.51-.007 3.38-.01 3.515-.052 3.595a.426.426 0 01-.206.214c-.075.037-.14.044-.495.044H7.81l-.108-.068a.438.438 0 01-.157-.171l-.05-.106.006-4.703.007-4.705.072-.092a.645.645 0 01.174-.143c.096-.047.134-.051.54-.051.478 0 .558.018.682.154.035.038 1.337 1.999 2.895 4.361a10760.433 10760.433 0 004.735 7.17l1.9 2.879.096-.063a12.317 12.317 0 002.466-2.163 11.944 11.944 0 002.824-6.134c.096-.66.108-.854.108-1.748 0-.893-.012-1.088-.108-1.747-.652-4.506-3.859-8.292-8.208-9.695a12.597 12.597 0 00-2.499-.523A33.119 33.119 0 0011.573 0zm4.069 7.217c.347 0 .408.005.486.047a.473.473 0 01.237.277c.018.06.023 1.365.018 4.304l-.006 4.218-.744-1.14-.746-1.14v-3.066c0-1.982.01-3.097.023-3.15a.478.478 0 01.233-.296c.096-.05.13-.054.5-.054z"/></svg>
+      <span>Next.js</span>
+    </div>
+    <div class="logo-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C.294 12.64.722 13.5 1.486 13.5H11V22.9c.013.997 1.262 1.423 1.875.646l9.286-11.634c.468-.583.04-1.442-.722-1.442H13L11.9 1.036z"/></svg>
+      <span>Supabase</span>
+    </div>
+  </div>
+</div>
+
+<!-- CÓMO FUNCIONA -->
+<section class="section" id="como-funciona">
+  <div class="section-label reveal">Proceso</div>
+  <h2 class="section-title reveal">En 7 días<br>ya está vendiendo.</h2>
+  <p class="section-sub reveal">Sin código, sin complicaciones. Nosotros configuramos todo.</p>
+  <div class="steps-grid">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">🎯</div>
+      <div class="step-title">Entendemos tu negocio</div>
+      <div class="step-text">Una reunión de 1 hora donde nos contás cómo vendés, qué preguntas recibís y cómo hablás con tus clientes.</div>
+    </div>
+    <div class="step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-icon">🤖</div>
+      <div class="step-title">Entrenamos a Sofi</div>
+      <div class="step-text">Configuramos la IA con tu voz, tus productos, precios y estrategia de ventas. Sofi habla exactamente como tu mejor vendedora.</div>
+    </div>
+    <div class="step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-icon">🚀</div>
+      <div class="step-title">Lanzamos y vendemos</div>
+      <div class="step-text">Conectamos WhatsApp e Instagram y empezamos. En la primera semana ya ves los primeros leads calificados en el dashboard.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="features-wrap" id="features">
+  <div class="section-label reveal" style="margin-bottom:16px;">Funcionalidades</div>
+  <h2 class="section-title reveal" style="margin-bottom:16px;">Todo lo que<br>necesitás para vender.</h2>
+  <p class="section-sub reveal">Sin herramientas separadas. Un solo sistema que lo hace todo.</p>
+
+  <div class="features-grid">
+    <div class="feature-card large reveal">
+      <div>
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">IA que vende como humano</div>
+        <div class="feature-text">Sofi responde en 2 segundos, entiende el contexto de la conversación y guía al cliente hacia la compra de forma natural — sin parecer un bot.</div>
+        <ul class="feature-list">
+          <li>Manejo de objeciones automático</li>
+          <li>Urgencia y escasez natural</li>
+          <li>Adaptación al tono del cliente</li>
+          <li>Memoria de conversación completa</li>
+        </ul>
+      </div>
+      <div class="feature-visual">
+        <div class="mini-chat">
+          <div class="mini-msg mini-user">Cuánto sale el plan? Es que tengo poco presupuesto...</div>
+          <div class="mini-msg mini-ai">Entiendo, el presupuesto importa. ¿Cuántas consultas por día recibís aproximadamente? Así te cuento cuál es la opción que más te rinde.</div>
+          <div class="mini-msg mini-user">Unas 30 por día</div>
+          <div class="mini-msg mini-ai">Con 30 consultas diarias, el sistema se paga solo si cerrás 2 ventas extras por mes. ¿Cuánto es tu ticket promedio?</div>
+          <div style="margin-top:10px;">
+            <div class="score-badge">🔥 Score: 78/100 — Lead caliente</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Dashboard en tiempo real</div>
+      <div class="feature-text">Ves cada conversación, cada lead y cada venta en vivo. Sabés exactamente qué está pasando sin abrir el WhatsApp.</div>
+      <ul class="feature-list">
+        <li>Calificación automática de leads</li>
+        <li>Embudo de ventas visual</li>
+        <li>Métricas por canal</li>
+      </ul>
+    </div>
+
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">🔌</div>
+      <div class="feature-title">Omnicanal desde el día 1</div>
+      <div class="feature-text">WhatsApp, Instagram, Facebook Messenger y tu web — todos en un solo lugar, respondiendo igual de rápido.</div>
+      <ul class="feature-list">
+        <li>WhatsApp Business API</li>
+        <li>Instagram Direct Messages</li>
+        <li>Chat widget para tu web</li>
+      </ul>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Automatización inteligente</div>
+      <div class="feature-text">Seguimientos automáticos, recordatorios y re-engagement de leads fríos — sin que tengas que hacer nada.</div>
+    </div>
+
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">🛡️</div>
+      <div class="feature-title">Vos siempre en control</div>
+      <div class="feature-text">Podés tomar el control de cualquier conversación con un click. Sofi avisa cuando un cliente necesita atención humana.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="pricing-wrap" id="precios">
+  <div class="section-label reveal" style="margin-bottom:16px;">Precios</div>
+  <h2 class="section-title reveal" style="margin-bottom:16px;">Simple, sin sorpresas.</h2>
+  <p class="section-sub reveal">El sistema se paga solo desde el primer mes.</p>
+
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount">$80K</div>
+      <div class="price-period">ARS por mes</div>
+      <div class="price-setup">+ $120.000 setup único</div>
+      <div class="price-divider"></div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        1 canal (WhatsApp o Web)
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        500 conversaciones/mes
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Dashboard básico
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Soporte por WhatsApp
+      </div>
+      <div class="price-feature disabled">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Múltiples canales
+      </div>
+      <div class="price-feature disabled">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        CRM completo
+      </div>
+      <a href="https://wa.me/5493834000000?text=Hola! Me interesa el plan Starter de OmniAI" class="price-btn price-btn-outline">Empezar ahora</a>
+    </div>
+
+    <div class="price-card featured reveal reveal-delay-1">
+      <div class="price-plan">Pro</div>
+      <div class="price-amount">$180K</div>
+      <div class="price-period">ARS por mes</div>
+      <div class="price-setup">+ $250.000 setup único</div>
+      <div class="price-divider"></div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Todos los canales
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Conversaciones ilimitadas
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Dashboard premium
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        CRM con calificación de leads
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Seguimientos automáticos
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Soporte prioritario
+      </div>
+      <a href="https://wa.me/5493834000000?text=Hola! Me interesa el plan Pro de OmniAI" class="price-btn price-btn-solid">Empezar ahora</a>
+    </div>
+
+    <div class="price-card reveal reveal-delay-2">
+      <div class="price-plan">Enterprise</div>
+      <div class="price-amount">$350K</div>
+      <div class="price-period">ARS por mes</div>
+      <div class="price-setup">Setup a convenir</div>
+      <div class="price-divider"></div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Todo lo del plan Pro
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Múltiples agentes IA
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Integraciones custom
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Reportes personalizados
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        SLA garantizado
+      </div>
+      <div class="price-feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Account manager dedicado
+      </div>
+      <a href="https://wa.me/5493834000000?text=Hola! Me interesa el plan Enterprise de OmniAI" class="price-btn price-btn-outline">Hablar con nosotros</a>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="testimonials-wrap">
+  <div class="section-label reveal" style="margin-bottom:16px;">Resultados</div>
+  <h2 class="section-title reveal" style="margin-bottom:48px;">Lo que dicen<br>nuestros clientes.</h2>
+
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="testimonial-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="testimonial-text">"Antes perdía el 60% de los mensajes que me llegaban de noche. Ahora Sofi los responde todos y cuando llego a la mañana tengo los clientes listos para cerrar."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:rgba(91,106,247,0.2);color:#5B6AF7;">MG</div>
+        <div>
+          <div class="author-name">María González</div>
+          <div class="author-biz">Boutique Elegance · Mendoza</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-1">
+      <div class="testimonial-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="testimonial-text">"Lo mejor es el dashboard — puedo ver en tiempo real cuántos leads hay, cuáles están calientes y qué está haciendo la IA. Es como tener una vendedora que trabaja 24 horas."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:rgba(33,208,122,0.2);color:#21D07A;">RP</div>
+        <div>
+          <div class="author-name">Roberto Pérez</div>
+          <div class="author-biz">Inmobiliaria del Norte · Tucumán</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <div class="testimonial-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="testimonial-text">"En el primer mes cerré 8 ventas que antes se me escapaban por no responder a tiempo. El sistema se pagó solo en la primera semana."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:rgba(245,165,36,0.2);color:#F5A524;">VR</div>
+        <div>
+          <div class="author-name">Valeria Ríos</div>
+          <div class="author-biz">Estética Lumière · Córdoba</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA FINAL -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <h2 class="cta-title reveal">¿Cuántas ventas<br>perdiste hoy?</h2>
+  <p class="cta-sub reveal">Cada mensaje sin responder es una venta perdida. Empezá hoy.</p>
+  <div class="cta-actions reveal">
+    <a href="https://wa.me/5493834000000?text=Hola! Quiero saber más sobre OmniAI" class="btn-primary">
+      Hablar con nosotros
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+    <a href="https://ventas-ia-dashboard.vercel.app" target="_blank" class="btn-secondary">Ver demo en vivo</a>
+  </div>
+  <p class="cta-note reveal">Sin contrato de permanencia · Soporte en español · Setup en 7 días</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Omni<span>AI</span></div>
+  <div class="footer-copy">© 2026 OmniAI · Sistema de Ventas Inteligente</div>
+  <div class="footer-links">
+    <a href="#" class="footer-link">Términos</a>
+    <a href="#" class="footer-link">Privacidad</a>
+    <a href="https://wa.me/5493834000000" class="footer-link">Contacto</a>
+  </div>
+</footer>
+
+<script>
+/* CURSOR */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx+'px';
+  ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a, button, .nav-cta').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width = '54px'; ring.style.height = '54px'; ring.style.borderColor = 'rgba(91,106,247,0.7)'; });
+  el.addEventListener('mouseleave', () => { ring.style.width = '36px'; ring.style.height = '36px'; ring.style.borderColor = 'rgba(91,106,247,0.4)'; });
+});
+
+/* SCROLL REVEAL */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* COUNT UP en stats */
+function countUp(el, target, suffix = '') {
+  const start = performance.now();
+  function tick(now) {
+    const pct = Math.min((now - start) / 1500, 1);
+    const ease = 1 - Math.pow(1 - pct, 3);
+    const val = Math.round(ease * target);
+    el.textContent = val + suffix;
+    if (pct < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const items = e.target.querySelectorAll('.stat-number');
+      items[0] && (items[0].textContent = '2s');
+      items[1] && countUp(items[1], 91, '%');
+      items[2] && (items[2].textContent = '3x');
+      items[3] && (items[3].textContent = '24/7');
+      statsObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+const statsRow = document.querySelector('.stats-row');
+if (statsRow) statsObserver.observe(statsRow);
+</script>
+</body>
+</html>
